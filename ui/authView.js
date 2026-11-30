@@ -96,6 +96,16 @@ export function createAuthView(root = document) {
     },
 
     /**
+     * Shows that sign-in worked but YouTube could not be reached (e.g. quota
+     * exceeded, no internet). Buttons stay as they are: the user is signed in.
+     *
+     * @param {string} message error details
+     */
+    showConnectionError(message) {
+      statusEl.textContent = `Signed in, but could not reach YouTube: ${message}`;
+    },
+
+    /**
      * Shows a status message without changing which buttons are available.
      * Converts common auth errors (e.g. popup_closed due to browser blocking
      * popups) into helpful messages.

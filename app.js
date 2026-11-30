@@ -152,7 +152,7 @@ export function createApp({ views, services }) {
       resetData();
       views.auth.showSignedOut('Your session expired. Please sign in again.');
     } else {
-      views.auth.showError(err.message);
+      views.auth.showConnectionError(err.message);
     }
   }
 
