@@ -162,7 +162,7 @@ export function createApp({ views, services }) {
    * @param {string} reason 
    */
   function handleAuthError(reason) {
-    views.auth.showError(`Sign-in failed: ${reason}`);
+    views.auth.showError(reason);
   }
 
   /**
