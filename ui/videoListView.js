@@ -22,6 +22,22 @@ export function createVideoListView(root = document) {
   const listEl = root.querySelector('#video-list');
 
   /**
+   * Shows a status message. Problems are marked with data-tone="error" so the
+   * stylesheet can make them stand out; every other message clears the mark.
+   *
+   * @param {string} text message to show
+   * @param {''|'error'} [tone] '' for normal messages, 'error' for problems
+   */
+  function setStatus(text, tone = '') {
+    statusEl.textContent = text;
+    if (tone) {
+      statusEl.dataset.tone = tone;
+    } else {
+      delete statusEl.dataset.tone;
+    }
+  }
+
+  /**
    * Creates one cell of a row; textContent avoids injection attacks.
    */
   function createCell(text) {
@@ -71,7 +87,7 @@ export function createVideoListView(root = document) {
       titleEl.textContent = playlistTitle;
       tableEl.hidden = true;
       listEl.replaceChildren();
-      statusEl.textContent = 'Loading videos…';
+      setStatus('Loading videos…');
     },
 
     /**
@@ -82,7 +98,7 @@ export function createVideoListView(root = document) {
      */
     showProgress(loaded, total) {
       const of = total ? ` of ${formatCount(total)}` : '';
-      statusEl.textContent = `Loading videos… ${formatCount(loaded)}${of} (the list appears when loading finishes)`;
+      setStatus(`Loading videos… ${formatCount(loaded)}${of} (the list appears when loading finishes)`);
     },
 
     /**
@@ -98,7 +114,7 @@ export function createVideoListView(root = document) {
       if (videos.length === 0) {
         tableEl.hidden = true;
         listEl.replaceChildren();
-        statusEl.textContent = 'This playlist is empty.';
+        setStatus('This playlist is empty.');
         return;
       }
 
@@ -110,7 +126,8 @@ export function createVideoListView(root = document) {
 
       const unavailable = videos.filter((video) => !video.available).length;
       const note = unavailable > 0 ? ` (${formatCount(unavailable)} unavailable: likely private or deleted)` : '';
-      statusEl.textContent = `${formatCount(videos.length)} videos${note}. Press Ctrl+F (Cmd+F on Mac) to search this list.`;
+      const noun = videos.length === 1 ? 'video' : 'videos';
+      setStatus(`${formatCount(videos.length)} ${noun}${note}. Press Ctrl+F (Cmd+F on Mac) to search this list.`);
     },
 
     /**
@@ -122,7 +139,7 @@ export function createVideoListView(root = document) {
       section.hidden = false;
       tableEl.hidden = true;
       listEl.replaceChildren();
-      statusEl.textContent = message;
+      setStatus(message, 'error');
     },
 
     /**
@@ -131,7 +148,7 @@ export function createVideoListView(root = document) {
     hide() {
       listEl.replaceChildren();
       titleEl.textContent = '';
-      statusEl.textContent = '';
+      setStatus('');
       tableEl.hidden = true;
       section.hidden = true;
     },

@@ -10,23 +10,28 @@
 </head>
 
 <body>
-  <header>
-    <h1>YouTube Playlist Manager</h1>
-    <p id="status" role="status" aria-live="polite"></p>
-    <button id="login-btn" disabled>Sign in with Google</button>
-    <button id="logout-btn" hidden>Sign out</button>
+  <header class="app-header">
+    <div class="brand">
+      <h1>YouTube Playlist Manager</h1>
+      <p class="tagline">Browse every video in your YouTube playlists in one list.</p>
+    </div>
+    <div class="account">
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <button id="login-btn" class="btn btn-primary" disabled>Sign in with Google</button>
+      <button id="logout-btn" class="btn" hidden>Sign out</button>
+    </div>
   </header>
 
   <main>
-    <section id="playlists-section" hidden>
+    <section id="playlists-section" class="panel" hidden>
       <h2>Playlists</h2>
-      <p id="playlists-status" role="status" aria-live="polite"></p>
+      <p id="playlists-status" class="status" role="status" aria-live="polite"></p>
       <ul id="playlist-list"></ul>
     </section>
 
-    <section id="videos-section" hidden>
+    <section id="videos-section" class="panel" hidden>
       <h2 id="videos-title"></h2>
-      <p id="videos-status"></p>
+      <p id="videos-status" class="status" role="status" aria-live="polite"></p>
       <div id="videos-table" class="video-table" hidden>
         <div class="video-row video-header">
           <span>Title</span>

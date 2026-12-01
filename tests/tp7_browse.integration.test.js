@@ -243,3 +243,42 @@ test('T7.16 token rejected (401) while loading videos -> session expired, data h
   assert.equal(page.playlistsSection.hidden, true);
   assert.equal(page.videosSection.hidden, true);
 });
+
+// ---------------------------------------------------------------------------
+// Error marking (added Nov 30 with the interface polish)
+// ---------------------------------------------------------------------------
+
+test('T7.17 playlist and video load errors are marked as errors; normal messages are not', async () => {
+  await signIn({
+    ...normalAccount,
+    videos: () => jsonResponse(403, { error: { errors: [{ reason: 'quotaExceeded' }] } }),
+  });
+  assert.equal(page.playlistsStatus.dataset.tone, undefined, 'playlists loaded normally');
+  await openPlaylist(0);
+  assert.equal(page.videosStatus.dataset.tone, 'error');
+
+  page = makeFakePage();
+  google = installFakeGoogle();
+  await signIn({
+    ...normalAccount,
+    playlists: () => jsonResponse(403, { error: { errors: [{ reason: 'quotaExceeded' }] } }),
+  });
+  assert.equal(page.playlistsStatus.dataset.tone, 'error');
+});
+
+test('T7.18 the error mark is cleared when the next message is normal', async () => {
+  let failVideos = true;
+  await signIn({
+    ...normalAccount,
+    videos: (params) => (failVideos
+      ? jsonResponse(403, { error: { errors: [{ reason: 'quotaExceeded' }] } })
+      : durationsFrom({ v1: 'PT3M7S', v2: 'PT1H2M3S', v3: 'PT45S' })(params)),
+  });
+  await openPlaylist(0);
+  assert.equal(page.videosStatus.dataset.tone, 'error');
+
+  failVideos = false;
+  await openPlaylist(1);
+  assert.equal(page.videosStatus.dataset.tone, undefined);
+  assert.match(page.videosStatus.textContent, /^1 video\./, 'one video is "1 video", not "1 videos"');
+});
