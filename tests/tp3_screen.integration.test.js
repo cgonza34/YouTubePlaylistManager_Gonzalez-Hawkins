@@ -177,3 +177,42 @@ test('T3.14 network failure AFTER a good sign-in must not say "Sign-in failed"',
   assert.doesNotMatch(screen().status, /^Sign-in failed/,
     `user saw: "${screen().status}"`);
 });
+
+// ---------------------------------------------------------------------------
+// Error marking (added Nov 30 with the interface polish): problems are marked
+// with data-tone="error" so the page shows them in red with a warning sign.
+// ---------------------------------------------------------------------------
+
+test('T3.15 sign-in problems are marked as errors; normal messages are not', async () => {
+  startApp();
+  assert.equal(page.statusEl.dataset.tone, undefined, '"Ready" is a normal message');
+
+  page.loginBtn.click();
+  google.deny('access_denied');
+  assert.equal(page.statusEl.dataset.tone, 'error', 'denied access is a problem');
+
+  page.loginBtn.click();
+  google.failPopup('popup_closed');
+  assert.equal(page.statusEl.dataset.tone, undefined, 'closing the window is the user\'s own choice');
+
+  await signInWith(() => jsonResponse(200, channelReply('Morgan Music')));
+  assert.equal(page.statusEl.dataset.tone, undefined, '"Connected as" is a normal message');
+});
+
+test('T3.16 YouTube problems after sign-in, an expired session and a blocked script are marked as errors', async () => {
+  removeFakeGoogle();
+  startApp();
+  assert.equal(page.statusEl.dataset.tone, 'error', 'Google script blocked');
+
+  page = makeFakePage();
+  google = installFakeGoogle();
+  startApp();
+  await signInWith(() => jsonResponse(403, { error: { errors: [{ reason: 'quotaExceeded' }] } }));
+  assert.equal(page.statusEl.dataset.tone, 'error', 'quota error after sign-in');
+
+  page = makeFakePage();
+  google = installFakeGoogle();
+  startApp();
+  await signInWith(() => jsonResponse(401, {}));
+  assert.equal(page.statusEl.dataset.tone, 'error', 'session expired');
+});

@@ -150,7 +150,7 @@ export function createApp({ views, services }) {
   function handleFailure(err) {
     if (err instanceof AuthError) {
       resetData();
-      views.auth.showSignedOut('Your session expired. Please sign in again.');
+      views.auth.showSignedOut('Your session expired. Please sign in again.', 'error');
     } else {
       views.auth.showConnectionError(err.message);
     }

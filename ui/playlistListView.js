@@ -19,6 +19,22 @@ export function createPlaylistListView(root = document) {
   const statusEl = root.querySelector('#playlists-status');
   const listEl = root.querySelector('#playlist-list');
 
+  /**
+   * Shows a status message. Problems are marked with data-tone="error" so the
+   * stylesheet can make them stand out; every other message clears the mark.
+   *
+   * @param {string} text message to show
+   * @param {''|'error'} [tone] '' for normal messages, 'error' for problems
+   */
+  function setStatus(text, tone = '') {
+    statusEl.textContent = text;
+    if (tone) {
+      statusEl.dataset.tone = tone;
+    } else {
+      delete statusEl.dataset.tone;
+    }
+  }
+
   let playlists = [];             // playlists on screen: maps a click back to a playlist
   let onSelect = () => {};        // set by bind()
 
@@ -57,7 +73,7 @@ export function createPlaylistListView(root = document) {
     showLoading() {
       clear();
       section.hidden = false;
-      statusEl.textContent = 'Loading playlists…';
+      setStatus('Loading playlists…');
     },
 
     /**
@@ -69,7 +85,7 @@ export function createPlaylistListView(root = document) {
       clear();
       playlists = items;
       section.hidden = false;
-      statusEl.textContent = items.length === 0 ? 'No playlists found.' : '';
+      setStatus(items.length === 0 ? 'No playlists found.' : '');
 
       const fragment = root.createDocumentFragment();
       items.forEach((playlist, index) => {
@@ -98,7 +114,7 @@ export function createPlaylistListView(root = document) {
     showError(message) {
       clear();
       section.hidden = false;
-      statusEl.textContent = message;
+      setStatus(message, 'error');
     },
 
     /**
@@ -106,7 +122,7 @@ export function createPlaylistListView(root = document) {
      */
     hide() {
       clear();
-      statusEl.textContent = '';
+      setStatus('');
       section.hidden = true;
     },
   };

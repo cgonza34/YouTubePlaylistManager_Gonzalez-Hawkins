@@ -1,6 +1,57 @@
+/*
+ * Visual design: a quiet "library catalog" look.
+ * Cool grey paper, white panels, one deep green accent for things you can
+ * act on (links, the selected playlist, the main button), and a red band
+ * for problems. Colors live in variables so dark mode only swaps values.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Color and type tokens
+ * ------------------------------------------------------------------------- */
 :root {
   color-scheme: light dark;           /* follow the user's light/dark setting */
-  font-family: system-ui, sans-serif;
+
+  --paper: #f4f6f8;                   /* page background */
+  --panel: #ffffff;                   /* playlist and video panels */
+  --ink: #18202b;                     /* main text */
+  --muted: #5d6776;                   /* secondary text: counts, statuses */
+  --rule: #dce1e7;                    /* borders and row dividers */
+  --row-hover: #f1f4f7;
+  --accent: #0f6e5a;                  /* library green: links, selection, primary button */
+  --accent-strong: #0a5545;           /* hover state of the accent */
+  --accent-soft: #e3f1ec;             /* selected playlist background */
+  --on-accent: #ffffff;               /* text on accent-colored buttons */
+  --error: #b42318;
+  --error-soft: #fdecea;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-panel: 10px;
+  --radius-control: 6px;
+
+  font-family: var(--font-body);
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1419;
+    --panel: #161c23;
+    --ink: #e6eaef;
+    --muted: #98a2af;
+    --rule: #27303a;
+    --row-hover: #1c242d;
+    --accent: #5cc6a5;
+    --accent-strong: #7fd8bb;
+    --accent-soft: #163029;
+    --on-accent: #0b1f19;
+    --error: #ff8c82;
+    --error-soft: #3a1c1a;
+  }
 }
 
 /* Without this, any rule that sets `display` would override the hidden attribute */
@@ -10,10 +61,99 @@
 
 body {
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0 1.25rem 2rem;
   max-width: 80rem;
 }
 
+h1,
+h2 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Header: title on the left, sign-in status and buttons on the right
+ * ------------------------------------------------------------------------- */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 1.25rem 0 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.tagline {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+}
+
+.account .status {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--muted);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+ * Layout: playlists beside videos on wide screens, stacked on narrow ones
+ * ------------------------------------------------------------------------- */
 main {
   display: grid;
   grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
@@ -25,40 +165,115 @@ main {
   main {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .app-header {
+    align-items: flex-start;
+  }
+
+  .account {
+    justify-content: flex-start;
+  }
 }
 
-/* Playlists */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  padding: 1rem 1.1rem;
+}
+
+.panel h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+}
+
+.panel .status {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Status messages. Problems get data-tone="error" from the view code:
+ * red text on a pale red band with a warning sign, so they don't rely on
+ * color alone. Kept after the panel rules so it wins over the muted color.
+ * ------------------------------------------------------------------------- */
+.status:empty {
+  display: none;
+}
+
+.status[data-tone="error"] {
+  color: var(--error);
+  background: var(--error-soft);
+  border-left: 3px solid var(--error);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  padding: 0.4rem 0.7rem;
+}
+
+.status[data-tone="error"]::before {
+  content: "⚠ ";
+}
+
+/* ---------------------------------------------------------------------------
+ * Playlists: names on the left, video counts lined up on the right.
+ * The selected playlist gets the accent bar, like a tab pulled from a drawer.
+ * ------------------------------------------------------------------------- */
+#playlists-section {
+  position: sticky;
+  top: 1rem;
+}
+
 #playlist-list {
   list-style: none;
-  margin: 0;
+  margin: 0 -0.5rem;
   padding: 0;
   max-height: 70vh;
   overflow-y: auto;
 }
 
 #playlist-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
   width: 100%;
-  padding: 0.4rem 0.5rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.6rem;
   text-align: left;
   font: inherit;
+  color: inherit;
   background: none;
   border: none;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
   cursor: pointer;
 }
 
-#playlist-list button:hover,
+#playlist-list button:hover {
+  background: var(--row-hover);
+}
+
 #playlist-list button[aria-current="true"] {
-  background: rgba(128, 128, 128, 0.2);
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  font-weight: 600;
 }
 
 #playlist-list .count {
-  opacity: 0.7;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Videos: one scrollable list, plain text rows */
+/* ---------------------------------------------------------------------------
+ * Videos: one scrollable table of plain text rows. The column headings stay
+ * visible while scrolling; dates and lengths use same-width digits so they
+ * line up.
+ * ------------------------------------------------------------------------- */
 .video-table {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: calc(100vh - 13rem);
+  margin: 0 -1.1rem -1rem;
+  border-top: 1px solid var(--rule);
 }
 
 #video-list {
@@ -72,22 +287,52 @@ main {
   grid-template-columns: minmax(0, 3fr) minmax(0, 1.5fr) 6.5rem 5rem;
   gap: 1rem;
   min-width: 38rem;
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  padding: 0.45rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
 
+.video-row > :nth-child(3),
+.video-row > :nth-child(4) {
+  font-variant-numeric: tabular-nums;
+}
+
+.video-row > :nth-child(4) {
+  text-align: right;
+}
+
 .video-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.9rem;
   font-weight: 600;
 }
 
+#video-list > .video-row:hover {
+  background: var(--row-hover);
+}
+
+.video-row a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.video-row a:hover {
+  text-decoration: underline;
+}
+
 /* Lets the browser skip layout/paint for rows that are scrolled out of view,
-   which keeps a 5,000-row list fast. 2rem is the estimated row height. */
+   which keeps a 5,000-row list fast. 2.2rem is the estimated row height. */
 #video-list > .video-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 2rem;
+  contain-intrinsic-size: auto 2.2rem;
 }
 
 .video-row.unavailable {
-  opacity: 0.6;
+  color: var(--muted);
+  font-style: italic;
 }

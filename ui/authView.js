@@ -19,12 +19,28 @@ export function createAuthView(root = document) {
   const statusEl = root.querySelector('#status');
 
   /**
+   * Shows a status message. Problems are marked with data-tone="error" so the
+   * stylesheet can make them stand out; every other message clears the mark.
+   *
+   * @param {string} text message to show
+   * @param {''|'error'} [tone] '' for normal messages, 'error' for problems
+   */
+  function setStatus(text, tone = '') {
+    statusEl.textContent = text;        // textContent avoids injection attacks
+    if (tone) {
+      statusEl.dataset.tone = tone;
+    } else {
+      delete statusEl.dataset.tone;
+    }
+  }
+
+  /**
    * Updates auth-related DOM elements.
    * 
    * @param {object} elements DOM elements selected from root HTML
    */
-  function render({ status, login, logout, canLogin = true }) {
-    statusEl.textContent = status;      // textContent avoids injection attacks
+  function render({ status, login, logout, canLogin = true, tone = '' }) {
+    setStatus(status, tone);
     loginBtn.hidden = !login;
     loginBtn.disabled = !canLogin;
     logoutBtn.hidden = !logout;
@@ -49,6 +65,7 @@ export function createAuthView(root = document) {
         login: true,
         canLogin: false,
         logout: false,
+        tone: 'error',
       });
     },
 
@@ -90,9 +107,11 @@ export function createAuthView(root = document) {
      * Shows sign-out success (e.g. user-prompted, connection expired).
      * 
      * @param {string} message sign-out confirmation message with reason
+     * @param {''|'error'} [tone] 'error' when the user was signed out by a
+     *                            problem (e.g. expired session)
      */
-    showSignedOut(message = 'Signed out.') {
-      render({ status: message, login: true, logout: false });
+    showSignedOut(message = 'Signed out.', tone = '') {
+      render({ status: message, login: true, logout: false, tone });
     },
 
     /**
@@ -102,7 +121,7 @@ export function createAuthView(root = document) {
      * @param {string} message error details
      */
     showConnectionError(message) {
-      statusEl.textContent = `Signed in, but could not reach YouTube: ${message}`;
+      setStatus(`Signed in, but could not reach YouTube: ${message}`, 'error');
     },
 
     /**
@@ -118,7 +137,9 @@ export function createAuthView(root = document) {
         popup_closed: 'The sign-in window closed. If you just approved access, click "Sign in with Google" again to finish.',
         popup_failed_to_open: 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.',
       };
-      statusEl.textContent = messages[reason] ?? `Sign-in failed: ${reason}`;
+      // Closing the window is the user's own choice, so it is not shown as a problem
+      const tone = reason === 'popup_closed' ? '' : 'error';
+      setStatus(messages[reason] ?? `Sign-in failed: ${reason}`, tone);
     },
   };
 }
