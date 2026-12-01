@@ -6,16 +6,32 @@ UCCS CS 3300 Semester Team Project. Team: Christian Gonzalez, Morgan Hawkins.
 
 ## Before you start (TAs and graders, please read)
 
-The app uses a Google project that is in **testing mode**, so two things must be true before sign-in will work:
+Sign-in only works for Google accounts our Google project allows, and only from the web addresses we registered. Choose **one** of these two options.
 
-1. **Your Google account must be added as a test user.** Send your Google account email to Christian Gonzalez or Morgan Hawkins and we will add it. Without this, Google refuses the sign-in.
-2. **Open the app at exactly `http://localhost:8000`.** Google only allows sign-in from web addresses we have registered. Any other address (another port, `127.0.0.1`, or opening `index.html` by double-clicking it) shows Google's **Error 400: origin_mismatch**.
+### Option A: use our Google project (easiest)
+
+1. **Ask to be added as a test user.** Send your Google account email to Christian Gonzalez or Morgan Hawkins. Our Google project is in testing mode, so Google refuses sign-in for accounts that are not on its test-user list.
+2. **Open the app at exactly `http://localhost:8000`.** Any other address (another port, `127.0.0.1`, or opening `index.html` by double-clicking it) shows Google's **Error 400: origin_mismatch**.
+
+### Option B: use your own Google project (no need to contact us)
+
+Use this if you fork the repository, or if you cannot wait to be added as a test user. It takes about 10 minutes and is free.
+
+1. **Fork or download** this repository.
+2. Go to the [Google Cloud Console](https://console.cloud.google.com/) and **create a new project** (any name).
+3. **Turn on the YouTube API:** go to *APIs & Services → Library*, search for **YouTube Data API v3**, and click **Enable**.
+4. **Set up the sign-in screen:** go to the OAuth consent screen (called *Google Auth Platform* in newer versions of the console). Choose **External**, fill in an app name and your email, and add **your own Google account as a test user**.
+5. **Create the app's ID:** go to *Credentials* (or *Clients*) → **Create credentials → OAuth client ID**. Choose **Web application**. Under **Authorized JavaScript origins**, add `http://localhost:8000`. Click **Create** and copy the **Client ID**. It ends in `.apps.googleusercontent.com`.
+6. **Put your ID in the app:** open `config.js` and replace the value of `CLIENT_ID` with your Client ID. Keep the quotes.
+7. Run the app as described below. Google may take a few minutes to accept a newly created ID.
+
+A Client ID is not a secret, so it is safe to commit. **Never** put a *client secret* in this repository; the app does not need one.
 
 ## Requirements
 
 - A modern web browser (tested in Safari on macOS)
 - Python 3, used only to serve the files locally
-- A Google account with a YouTube channel, added as a test user (see above)
+- A Google account with a YouTube channel, allowed to sign in (see Option A or B above)
 - Optional, for the automated tests: Node.js 18 or newer
 
 No installation or build step is needed. The app is plain HTML, CSS and JavaScript.
